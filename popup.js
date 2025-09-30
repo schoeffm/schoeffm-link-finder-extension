@@ -1,9 +1,14 @@
 // Load and display current setting
 chrome.storage.sync.get(['mnemonicsEnabled'], function(result) {
+  if (chrome.runtime.lastError) {
+    console.warn('Link-Finder: Failed to load settings:', chrome.runtime.lastError);
+    return;
+  }
+
   const enabled = result.mnemonicsEnabled || false;
   const toggle = document.getElementById('mnemonic-toggle');
   const feature = document.getElementById('mnemonic-feature');
-  
+
   if (enabled) {
     toggle.classList.add('enabled');
     feature.style.display = 'block';
@@ -24,7 +29,19 @@ document.getElementById('mnemonic-toggle').addEventListener('click', function() 
     feature.style.display = 'none';
   }
   
-  chrome.storage.sync.set({ mnemonicsEnabled: enabled });
+  chrome.storage.sync.set({ mnemonicsEnabled: enabled }, function() {
+    if (chrome.runtime.lastError) {
+      console.error('Link-Finder: Failed to save settings:', chrome.runtime.lastError);
+      // Revert UI state on error
+      if (enabled) {
+        toggle.classList.remove('enabled');
+        feature.style.display = 'none';
+      } else {
+        toggle.classList.add('enabled');
+        feature.style.display = 'block';
+      }
+    }
+  });
 });
 
 document.getElementById('toggle-label').addEventListener('click', function() {

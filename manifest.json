@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Link-Finder",
   "version": "1.0.0",
-  "description": "Find and navigate to links by typing / followed by search text",
+  "description": "Find and navigate to links by typing / or ' followed by search text",
   "permissions": [
     "activeTab",
     "storage"

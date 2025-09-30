@@ -22,7 +22,12 @@ class TypeAheadFind {
 
   loadSettings() {
     chrome.storage.sync.get(['mnemonicsEnabled'], (result) => {
-      this.mnemonicsEnabled = result.mnemonicsEnabled || false;
+      if (chrome.runtime.lastError) {
+        console.warn('Link-Finder: Failed to load settings:', chrome.runtime.lastError);
+        this.mnemonicsEnabled = false;
+      } else {
+        this.mnemonicsEnabled = result.mnemonicsEnabled || false;
+      }
       this.updateHelpText();
     });
   }
@@ -34,7 +39,7 @@ class TypeAheadFind {
     
     const searchBox = document.createElement('div');
     searchBox.id = 'typeahead-search-box';
-    searchBox.innerHTML = '<span id="typeahead-prompt">/</span><span id="typeahead-query"></span><span id="typeahead-counter"></span>';
+    searchBox.innerHTML = '<span id="typeahead-prompt">/ or \'</span><span id="typeahead-query"></span><span id="typeahead-counter"></span>';
     
     const helpText = document.createElement('div');
     helpText.id = 'typeahead-help';
@@ -63,7 +68,7 @@ class TypeAheadFind {
 
   handleKeyDown(event) {
     if (!this.isActive) {
-      if (event.key === '/' && !this.isInputFocused()) {
+      if ((event.key === '/' || event.key === "'") && !this.isInputFocused()) {
         event.preventDefault();
         this.startSearch();
         return;
@@ -110,8 +115,8 @@ class TypeAheadFind {
   }
 
   handleKeyUp(event) {
-    // Prevent default browser search on slash
-    if (event.key === '/' && !this.isInputFocused()) {
+    // Prevent default browser search on slash or apostrophe
+    if ((event.key === '/' || event.key === "'") && !this.isInputFocused()) {
       event.preventDefault();
     }
   }
@@ -240,13 +245,13 @@ class TypeAheadFind {
 
   selectNext() {
     if (this.matchedLinks.length > 0) {
-      this.selectLink(this.selectedIndex + 1);
+      this.selectLink((this.selectedIndex + 1) % this.matchedLinks.length);
     }
   }
 
   selectPrevious() {
     if (this.matchedLinks.length > 0) {
-      this.selectLink(this.selectedIndex - 1);
+      this.selectLink((this.selectedIndex - 1 + this.matchedLinks.length) % this.matchedLinks.length);
     }
   }
 
